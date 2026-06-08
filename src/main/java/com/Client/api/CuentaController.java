@@ -16,7 +16,7 @@ public class CuentaController {
     }
 
     @GetMapping
-    public List<Cuenta> listarCuentas() {
+    public List<CuentaResponse> listarCuentas() {
         return cuentaService.listarCuentas();
     }
 

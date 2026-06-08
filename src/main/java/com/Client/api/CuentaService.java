@@ -14,8 +14,27 @@ public class CuentaService {
         this.dolarService = dolarService;
     }
 
-    public List<Cuenta> listarCuentas() {
-        return cuentaRepository.findAll();
+    public List<CuentaResponse> listarCuentas() {
+        List<Cuenta> cuentas = cuentaRepository.findAll();
+        DolarResponse mep = dolarService.obtenerDolarMep();
+        Double cotizacion = mep.getCompra();
+
+        return cuentas.stream().map(cuenta -> {
+            CuentaResponse response = new CuentaResponse();
+            response.setId(cuenta.getId());
+            response.setNumeroCuenta(cuenta.getNumeroCuenta());
+            response.setSaldo(cuenta.getSaldo());
+            response.setMoneda(cuenta.getMoneda());
+
+            if ("USD".equalsIgnoreCase(cuenta.getMoneda())) {
+                response.setCotizacionMepCompra(cotizacion);
+                response.setSaldoEnPesos(cuenta.getSaldo() * cotizacion);
+            } else {
+                response.setSaldoEnPesos(cuenta.getSaldo());
+                response.setCotizacionMepCompra(null);
+            }
+            return response;
+        }).toList();
     }
 
     public CuentaResponse obtenerPorId(Long id) {
